@@ -2,7 +2,7 @@ name: Sync fork with upstream
 
 on:
   schedule:
-    - cron: '3 17 22 12 *'   # one-shot test: UTC 17:03 2026-12-22 (Beijing 01:03)
+    - cron: '*/10 * * * *'   # TEMP: every 10 min, trigger verification only
   workflow_dispatch:      # manual trigger for testing
 
 permissions:
