@@ -2,7 +2,7 @@ name: Sync fork with upstream
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # UTC 00:00 = Beijing time 08:00 daily
+    - cron: '3 17 22 12 *'   # one-shot test: UTC 17:03 2026-12-22 (Beijing 01:03)
   workflow_dispatch:      # manual trigger for testing
 
 permissions:
