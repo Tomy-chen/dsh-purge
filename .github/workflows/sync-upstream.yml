@@ -1,0 +1,56 @@
+name: Sync fork with upstream
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # UTC 00:00 = Beijing time 08:00 daily
+  workflow_dispatch:      # manual trigger for testing
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: sync-fork
+      cancel-in-progress: false
+    env:
+      UPSTREAM: kingcharleslzy-ai/dsh-purge
+      FORK: Tomy-chen/dsh-purge
+      BRANCH: master
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync branch + tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM}.git"
+          git fetch upstream --prune --tags
+          git checkout "$BRANCH"
+          git merge --ff-only "upstream/$BRANCH" || git merge "upstream/$BRANCH" --no-edit
+          git push origin "$BRANCH"
+          git push origin --tags
+
+      - name: Mirror releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p assets
+          for tag in $(gh api "repos/${UPSTREAM}/releases" --paginate -q '.[].tag_name'); do
+            if gh api "repos/${FORK}/releases/tags/${tag}" >/dev/null 2>&1; then
+              echo "release ${tag} already exists, skip"
+              continue
+            fi
+            rm -rf assets && mkdir -p assets
+            rel_name=$(gh api "repos/${UPSTREAM}/releases/tags/${tag}" -q '.name // .tag_name')
+            gh api "repos/${UPSTREAM}/releases/tags/${tag}" -q '.body' > notes.md
+            gh release download "$tag" --repo "$UPSTREAM" --dir assets || true
+            if compgen -G "assets/*" > /dev/null; then
+              gh release create "$tag" assets/* --repo "$FORK" --title "$rel_name" --notes-file notes.md
+            else
+              gh release create "$tag" --repo "$FORK" --title "$rel_name" --notes-file notes.md
+            fi
+          done
