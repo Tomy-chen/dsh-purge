@@ -42,7 +42,7 @@ jobs:
             git commit -m "merge upstream master (keep local .github/workflows)" || echo "nothing to commit after workflow restore"
           fi
           git push origin "$BRANCH"
-          git push origin --tags
+          git push origin --tags || echo "NOTE: some upstream tags rejected (their commits contain upstream workflow file changes); fork-side tags will be created during release mirroring"
 
       - name: Mirror releases
         env:
@@ -59,8 +59,8 @@ jobs:
             gh api "repos/${UPSTREAM}/releases/tags/${tag}" -q '.body' > notes.md
             gh release download "$tag" --repo "$UPSTREAM" --dir assets || true
             if compgen -G "assets/*" > /dev/null; then
-              gh release create "$tag" assets/* --repo "$FORK" --title "$rel_name" --notes-file notes.md
+              gh release create "$tag" assets/* --repo "$FORK" --target "$BRANCH" --title "$rel_name" --notes-file notes.md
             else
-              gh release create "$tag" --repo "$FORK" --title "$rel_name" --notes-file notes.md
+              gh release create "$tag" --repo "$FORK" --target "$BRANCH" --title "$rel_name" --notes-file notes.md
             fi
           done
