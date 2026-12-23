@@ -32,7 +32,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git remote add upstream "https://github.com/${UPSTREAM}.git"
-          git fetch upstream --prune --tags
+          git fetch upstream --prune --no-tags
           git checkout "$BRANCH"
           if git merge --ff-only "upstream/$BRANCH" 2>/dev/null; then
             echo "fast-forward sync done"
@@ -42,7 +42,6 @@ jobs:
             git commit -m "merge upstream master (keep local .github/workflows)" || echo "nothing to commit after workflow restore"
           fi
           git push origin "$BRANCH"
-          git push origin --tags || echo "NOTE: some upstream tags rejected (their commits contain upstream workflow file changes); fork-side tags will be created during release mirroring"
 
       - name: Mirror releases
         env:
