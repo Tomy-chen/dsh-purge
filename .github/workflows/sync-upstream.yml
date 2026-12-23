@@ -64,3 +64,16 @@ jobs:
               gh release create "$tag" --repo "$FORK" --target "$BRANCH" --title "$rel_name" --notes-file notes.md
             fi
           done
+
+      - name: Fix latest release marker
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          latest_tag=$(gh api "repos/${UPSTREAM}/releases/latest" -q '.tag_name' 2>/dev/null || true)
+          if [ -z "$latest_tag" ]; then
+            latest_tag=$(gh api "repos/${UPSTREAM}/releases?per_page=1" -q '.[0].tag_name')
+          fi
+          echo "upstream latest tag: ${latest_tag}"
+          rel_id=$(gh api "repos/${FORK}/releases/tags/${latest_tag}" -q '.id')
+          gh api -X PATCH "repos/${FORK}/releases/${rel_id}" -f make_latest="true" -q '.tag_name'
+          echo "fork latest is now: ${latest_tag}"
