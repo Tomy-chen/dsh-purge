@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   sync:
@@ -35,7 +34,13 @@ jobs:
           git remote add upstream "https://github.com/${UPSTREAM}.git"
           git fetch upstream --prune --tags
           git checkout "$BRANCH"
-          git merge --ff-only "upstream/$BRANCH" || git merge -X theirs "upstream/$BRANCH" --no-edit
+          if git merge --ff-only "upstream/$BRANCH" 2>/dev/null; then
+            echo "fast-forward sync done"
+          else
+            git merge -X theirs "upstream/$BRANCH" --no-commit --no-edit || { git merge --abort; exit 1; }
+            git restore --source=HEAD --staged --worktree -- .github/workflows
+            git commit -m "merge upstream master (keep local .github/workflows)" || echo "nothing to commit after workflow restore"
+          fi
           git push origin "$BRANCH"
           git push origin --tags
 
