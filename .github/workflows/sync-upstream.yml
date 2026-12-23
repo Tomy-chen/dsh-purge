@@ -2,7 +2,7 @@ name: Sync fork with upstream
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # UTC 00:00 = Beijing 08:00 daily
+    - cron: '*/10 * * * *'   # TEMP verification: every 10 min
   workflow_dispatch:      # manual trigger
 
 permissions:
