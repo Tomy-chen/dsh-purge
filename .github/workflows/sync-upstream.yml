@@ -2,8 +2,12 @@ name: Sync fork with upstream
 
 on:
   schedule:
-    - cron: '*/10 * * * *'   # TEMP verification: every 10 min
+    - cron: '0 0 * * *'   # UTC 00:00 = Beijing 08:00 daily
   workflow_dispatch:      # manual trigger
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/sync-upstream.yml'
 
 permissions:
   contents: write
