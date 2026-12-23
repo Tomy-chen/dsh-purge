@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+
+if: github.repository == 'kingcharleslzy-ai/dsh-purge'   # upstream-only CI: skip entirely on forks
 jobs:
   test:
     runs-on: ubuntu-latest
