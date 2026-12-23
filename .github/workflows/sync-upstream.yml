@@ -2,7 +2,7 @@ name: Sync fork with upstream
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # UTC 00:00 = Beijing 08:00 daily (requires Enable for forks)
+    - cron: '0 0 * * *'   # UTC 00:00 = Beijing 08:00 daily
   workflow_dispatch:      # manual trigger
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
           git remote add upstream "https://github.com/${UPSTREAM}.git"
           git fetch upstream --prune --tags
           git checkout "$BRANCH"
-          git merge --ff-only "upstream/$BRANCH" || git merge "upstream/$BRANCH" --no-edit
+          git merge --ff-only "upstream/$BRANCH" || git merge -X theirs "upstream/$BRANCH" --no-edit
           git push origin "$BRANCH"
           git push origin --tags
 
