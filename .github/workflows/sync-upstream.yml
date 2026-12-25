@@ -1,4 +1,5 @@
 name: Sync fork with upstream
+# nightly trigger: manually bumped to fire push-triggered sync
 
 on:
   schedule:
